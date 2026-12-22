@@ -19,6 +19,25 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        - name: gobox-migrate
+          image: docker.io/fr33dman/gobox:v0.0.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /app/gobox-migrate
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+          env:
+            - name: GOBOX_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: go-template-postgres
+                  key: url
+            - name: GOBOX_GOOSE_TABLE_NAME
+              value: goose_db_version_outbox
         - name: migrate
           image: docker.io/fr33dman/go-template:latest
           imagePullPolicy: IfNotPresent
@@ -56,8 +75,6 @@ spec:
                 secretKeyRef:
                   name: go-template-postgres
                   key: password
-            - name: GOBOX_GOOSE_TABLE_NAME
-              value: goose_db_version_outbox
           resources:
             requests:
               cpu: 50m

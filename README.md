@@ -8,7 +8,7 @@ Replace this paragraph with the project-specific description: what the service o
 
 - HTTP API generated from OpenAPI with `oapi-codegen`.
 - PostgreSQL queries generated with `sqlc`.
-- Goose migrations.
+- Database migrations run with the version-matched `gobox` image.
 - Transaction helper for PostgreSQL-backed use cases.
 - Transactional outbox adapter based on `gobox`.
 - JSON logging with build metadata.
@@ -135,7 +135,12 @@ make gen
 
 ## Database
 
-Migrations live in `sql/migrations`.
+Application schema migrations live in `sql/migrations` for sqlc schema generation.
+The Kubernetes migration Job runs application migrations with `cmd/migrate`.
+An init container first runs `gobox-migrate` from the same `gobox:v0.0.1` image
+version used by the service dependency. The PostgreSQL Secret must provide a
+`url` key containing a PostgreSQL connection URL for the gobox migration and
+relay containers, in addition to the individual connection keys used by the API.
 
 SQL queries live under `sql/queries/<repository>/`.
 
@@ -152,6 +157,9 @@ make sqlcgen
 The main API server is started by `cmd/server`.
 
 The migration binary is started by `cmd/migrate`.
+
+The `gobox-relay` container runs alongside the API and uses polling mode to
+publish outbox events to Kafka (`kafka:9092` by default).
 
 The application handles `SIGINT` and `SIGTERM`, gracefully shuts down API and probes servers, and closes the PostgreSQL pool.
 

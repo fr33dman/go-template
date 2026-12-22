@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"log/slog"
 
-	"github.com/fr33dman/gobox"
 	_ "github.com/lib/pq"
 	"github.com/pressly/goose/v3"
 
@@ -31,7 +30,6 @@ func main() {
 	}
 	slog.SetDefault(appLogger)
 
-	// Connect to Database
 	db, err := sql.Open("postgres", cfg.Database.DSN())
 	if err != nil {
 		logger.Fatal(ctx, appLogger, "open database", err)
@@ -42,7 +40,6 @@ func main() {
 		logger.Fatal(ctx, appLogger, "ping database", err)
 	}
 
-	// Make application migrations
 	goose.SetBaseFS(migrations.FS)
 	if err := goose.SetDialect("postgres"); err != nil {
 		logger.Fatal(ctx, appLogger, "set goose dialect", err)
@@ -50,16 +47,5 @@ func main() {
 
 	if err := goose.Up(db, migrations.Dir); err != nil {
 		logger.Fatal(ctx, appLogger, "run migrations", err)
-	}
-
-	// Make outbox library migrations
-	outboxConfig := gobox.OutboxConfiguration{}
-	err = outboxConfig.LoadFromEnv()
-	if err != nil {
-		logger.Fatal(ctx, appLogger, "load outbox configuration", err)
-	}
-	err = gobox.MigrateOutboxTable(ctx, db, outboxConfig)
-	if err != nil {
-		logger.Fatal(ctx, appLogger, "run outbox migrations", err)
 	}
 }
