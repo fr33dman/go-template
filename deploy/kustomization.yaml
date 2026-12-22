@@ -5,6 +5,7 @@ resources:
   - ./extra-resources/go-template.Namespace.yaml
   - ./resources/go-template-migrate.go-template.Job.yaml
   - ./resources/go-template.go-template.Deployment.yaml
+  - ./resources/go-template-relay.go-template.Deployment.yaml
   - ./resources/go-template.go-template.Service.yaml
 
 images:

@@ -95,35 +95,3 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
-        - name: gobox-relay
-          image: docker.io/fr33dman/gobox:v0.0.1
-          imagePullPolicy: IfNotPresent
-          command:
-            - /app/gobox-relay
-          args:
-            - -mode=polling
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            runAsNonRoot: true
-          env:
-            - name: GOBOX_DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: go-template-postgres
-                  key: url
-            - name: GOBOX_KAFKA_BROKERS
-              value: kafka:9092
-          ports:
-            - name: relay-metrics
-              containerPort: 9090
-              protocol: TCP
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi

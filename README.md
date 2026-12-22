@@ -158,8 +158,10 @@ The main API server is started by `cmd/server`.
 
 The migration binary is started by `cmd/migrate`.
 
-The `gobox-relay` container runs alongside the API and uses polling mode to
-publish outbox events to Kafka (`kafka:9092` by default).
+The `gobox-relay` container runs in the separate `go-template-relay` Deployment
+and uses polling mode to publish outbox events to Kafka (`kafka:9092` by default).
+The API and relay Deployments each have two replicas by default and can be
+scaled independently.
 
 The application handles `SIGINT` and `SIGTERM`, gracefully shuts down API and probes servers, and closes the PostgreSQL pool.
 
@@ -169,7 +171,7 @@ Logs are emitted as JSON and include the application version.
 
 Kubernetes manifests are under `deploy/` and use the `go-template` namespace.
 Before applying them, provide a `go-template-postgres` Secret in that
-namespace with the keys `host`, `port`, `database`, `username`, and `password`.
+namespace with the keys `host`, `port`, `database`, `username`, `password`, and `url`.
 
 The manifests use `docker.io/fr33dman/go-template:latest` as the template
 image. Override it in an application overlay or update the `images` section in
